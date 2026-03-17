@@ -4,6 +4,7 @@ import { Line } from "react-chartjs-2";
 import { auth, db } from "../firebase.js";
 import { query, collection, getDocs } from "firebase/firestore";
 import { onAuthStateChanged } from "firebase/auth";
+import { Experiment } from "@probat/react";
 
 let dates = [];
 let maxScores = [];
@@ -43,9 +44,8 @@ async function getScores(userid) {
 	}
 }
 
-
-
-const LineChart = (props) => {
+// Control component (original)
+const LineChartControl = (props) => {
 	const emptyData = {
 		labels: [],
 		datasets: [
@@ -123,6 +123,128 @@ const LineChart = (props) => {
 		<div>
 			<Line data={data} />
 		</div>
+	);
+};
+
+// Variant component (V2)
+const LineChartVariant = (props) => {
+	const emptyData = {
+		labels: [],
+		datasets: [
+			{
+				label: "Scores",
+				backgroundColor: "rgb(255, 99, 132)",
+				borderColor: "rgb(255, 99, 132)",
+				data: [],
+			},
+		],
+	};
+
+	const [data, setData] = useState(emptyData);
+
+	let flag = false;
+
+	useEffect(() => {
+		onAuthStateChanged(auth, async (user) => {
+			if (user && !flag) {
+				/*
+				const q = query(collection(db, "users", user.uid, "dates"));
+				const snapshot = await getDocs(q);
+
+				
+				let fb_dates_num = [];
+				snapshot.forEach((rec) => {
+					fb_dates_num.push(dateToRead(rec.id));
+				});
+
+				fb_dates_num.sort();
+
+				let fb_dates = [];
+				for (let o = 0; o < fb_dates_num.length; o++) {
+					fb_dates.push("c");
+				}
+
+				let fb_scores = [];
+				for (let q = 0; q < fb_dates_num.length; q++) {
+					fb_scores.push(0);
+				}
+
+				snapshot.forEach((rec) => {
+					let index = fb_dates_num.indexOf(dateToRead(rec.id));
+					fb_dates[index] = rec.id;
+					fb_scores[index] = rec.data().score;
+				});
+				*/
+
+				flag = true;
+				const userid = user.uid;
+				//const userid = "1j6jDxI4Vradc3zHLpY9M85r7W43";
+				dates = [];
+				maxScores = [];
+				await getDates(userid);
+				await getScores(userid);
+				console.log(dates);
+				console.log(maxScores);
+				const newData = {
+					labels: dates,
+					datasets: [
+						{
+							label: "Scores",
+							backgroundColor: "rgb(255, 99, 132)",
+							borderColor: "rgb(255, 99, 132)",
+							data: maxScores,
+						},
+					],
+				};
+				setData(newData);
+			}
+		});
+	}, []);
+
+	const options = {
+		plugins: {
+			tooltip: {
+				enabled: true,
+				mode: 'index',
+				backgroundColor: 'rgba(0,0,0,0.8)',
+				callbacks: {
+					label: function(context) {
+						return 'Score: ' + context.parsed.y;
+					}
+				}
+			}
+		},
+		scales: {
+			y: {
+				title: {
+					display: true,
+					text: 'Max Score'
+				}
+			},
+			x: {
+				title: {
+					display: true,
+					text: 'Date'
+				}
+			}
+		}
+	};
+
+	return (
+		<div>
+			<Line data={data} options={options} />
+		</div>
+	);
+};
+
+// Wrapper component with experiment
+const LineChart = (props) => {
+	return (
+		<Experiment
+			id="exp_LineChart_20260317_4f8a2b9c"
+			control={<LineChartControl {...props} />}
+			variants={{ V2: <LineChartVariant {...props} /> }}
+		/>
 	);
 };
 
