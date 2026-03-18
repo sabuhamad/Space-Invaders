@@ -7,6 +7,7 @@ import Button from '@mui/material/Button';
 import Box from '@mui/material/Box';
 import { useNavigate } from "react-router-dom";
 import { ThemeProvider, createTheme } from '@mui/material/styles';
+import { Experiment } from '@probat/react';
 
 const darkTheme = createTheme({
   palette: {
@@ -17,7 +18,8 @@ const darkTheme = createTheme({
   },
 });
 
-export default function EnableColorOnDarkAppBar() {
+// Control component (original version)
+function EnableColorOnDarkAppBarControl() {
   const navigate = useNavigate();
 
   return (
@@ -39,5 +41,42 @@ export default function EnableColorOnDarkAppBar() {
         </AppBar>
       </ThemeProvider>
     </Stack>
+  );
+}
+
+// Variant component (V2 version)
+function EnableColorOnDarkAppBarVariant() {
+  const navigate = useNavigate();
+
+  return (
+    <Stack spacing={2} sx={{ flexGrow: 1 }}>
+      <ThemeProvider theme={darkTheme}>
+        <AppBar position="static" color="primary" enableColorOnDark>
+          <Box sx={{ flexGrow: 1 }}>
+            <AppBar position="static">
+              <Toolbar>
+                <Typography variant="h6" component="div" sx={{ flexGrow: 1 }}>
+                  Space Invaders
+                </Typography>
+                <Button color="inherit" onClick = {() => {
+                  navigate("/home");
+                }}>Go Home</Button>
+              </Toolbar>
+            </AppBar>
+          </Box>
+        </AppBar>
+      </ThemeProvider>
+    </Stack>
+  );
+}
+
+// Wrapper component with Experiment
+export default function EnableColorOnDarkAppBar(props) {
+  return (
+    <Experiment
+      id="exp_EnableColorOnDarkAppBar_20260318_7a9f2e1b"
+      control={<EnableColorOnDarkAppBarControl {...props} />}
+      variants={{ V2: <EnableColorOnDarkAppBarVariant {...props} /> }}
+    />
   );
 }
