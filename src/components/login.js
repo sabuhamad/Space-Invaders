@@ -82,7 +82,9 @@ export default function SignIn() {
                             type="submit"
                             fullWidth
                             variant="contained"
-                            sx={{ mt: 3, mb: 2 }}
+                            size="large"
+                            color="primary"
+                            sx={{ mt: 4, mb: 2, py: 1.5 }}
                         >
                             Sign In
                         </Button>
