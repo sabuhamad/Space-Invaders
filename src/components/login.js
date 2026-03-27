@@ -55,7 +55,7 @@ export default function SignIn() {
                     }}
                 >
                     <Typography component="h1" variant="h5">
-                        Sign in
+                        Welcome back
                     </Typography>
                     <Box component="form" onSubmit={handleSubmit} noValidate sx={{ mt: 1 }}>
                         <TextField
@@ -82,9 +82,11 @@ export default function SignIn() {
                             type="submit"
                             fullWidth
                             variant="contained"
-                            sx={{ mt: 3, mb: 2 }}
+                            size="large"
+                            color="primary"
+                            sx={{ mt: 4, mb: 2 }}
                         >
-                            Sign In
+                            Get Started
                         </Button>
                         <Grid container>
                             <Grid item>
